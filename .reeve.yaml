@@ -1,0 +1,28 @@
+---
+type: pipeline
+name: build image - docker.io/2manyvcos/dev-server
+
+when:
+  workerGroup: { include: [soldier@midgar] }
+  trigger: { include: [commit, action] }
+  file:
+    include:
+      - config.env
+      - .reeve.yaml
+  action: { include: [images:docker.io/2manyvcos/dev-server:build] }
+
+steps:
+  - name: load env
+    task: "@reeve/load-env-file"
+    params:
+      FILES: config.env
+      LOAD_ALL: "true"
+
+  - name: build image - docker.io/2manyvcos/dev-server
+    task: "@docker/build"
+    params:
+      DOCKER_LOGIN_REGISTRIES: { env: docker/hub/2manyvcos/login }
+      NAME: docker.io/2manyvcos/dev-server
+      TAG: { var: DEV_SERVER_VERSION }
+      PLATFORM: amd64
+      BUILD_DRIVER: docker-container
