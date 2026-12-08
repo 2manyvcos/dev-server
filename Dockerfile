@@ -1,8 +1,5 @@
 FROM archlinux
 
-# Init pacman
-RUN pacman-key --init
-
 # Enable man pages
 RUN sed -i 's|usr/share/man/\* *||' /etc/pacman.conf
 RUN pacman -Syu --noconfirm \
@@ -60,7 +57,6 @@ RUN echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> /usr/src/dev-server/home/
   && chown dev: /usr/src/dev-server/home/.zprofile /usr/src/dev-server/home/.zshrc
 
 # Setup SSH
-RUN ssh-keygen -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key
 RUN cat > /etc/ssh/sshd_config.d/00-user.conf <<EOF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
@@ -89,12 +85,10 @@ RUN chmod 0664 /var/log/auto-update.log /var/log/auto-cleanup.log
 
 # Setup supervisor
 RUN groupadd -r supervisor \
-  && chmod 0640 /etc/supervisord.conf \
-  && chgrp supervisor /etc/supervisord.conf \
-  && install -vo root -g supervisor -d /etc/supervisor.d /var/log/supervisor \
+  && install -vo root -g supervisor -d /var/log/supervisor \
   && usermod -aG supervisor dev
-COPY --chown=root:supervisor supervisord.conf /etc/supervisor.d/dev-server.ini
-CMD ["/usr/bin/supervisord"]
+COPY --chown=root:supervisor --chmod=640 supervisord.conf /etc/supervisord.conf
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
 
 # Setup entrypoint
 EXPOSE 22

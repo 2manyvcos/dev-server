@@ -25,6 +25,8 @@ usermod -u "$uid" dev
 usermod -d /home/dev dev
 
 # Setup SSH
+rm -rf /etc/ssh/ssh_host_*_key
+ssh-keygen -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key > /dev/null
 ssh_authorized_keys=""
 if [[ -n "${SSH_AUTHORIZED_KEYS_FILE:-}" ]]; then
   if [[ -r "${SSH_AUTHORIZED_KEYS_FILE}" ]]; then
@@ -44,5 +46,9 @@ if [[ -n "${ssh_authorized_keys}" ]]; then
   chmod 0600 /home/dev/.ssh/authorized_keys
 fi
 unset SSH_AUTHORIZED_KEYS_FILE SSH_AUTHORIZED_KEYS ssh_authorized_keys
+
+# Setup supervisor
+sed -i "s/username=dummy/username=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 20)/" /etc/supervisord.conf
+sed -i "s/password=dummy/password=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 20)/" /etc/supervisord.conf
 
 exec "$@"
