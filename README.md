@@ -2,6 +2,15 @@
 
 SSH Arch linux development server with Neovim, tmux, NetBird, Mosh and unattended daily package updates.
 
+<div style="display: flex; flex-wrap: wrap; gap: .5em; margin: 1.6em 0 -.3em">
+  <a href="https://hub.docker.com/r/2manyvcos/dev-server" target="_blank">
+    <img alt="Docker Image Version" src="https://img.shields.io/docker/v/2manyvcos/dev-server?logo=docker&label=2manyvcos%2Fdev-server" />
+  </a>
+  <a href="https://github.com/2manyvcos/dev-server" target="_blank">
+    <img alt="Git Repository" src="https://img.shields.io/github/stars/2manyvcos/dev-server?label=Source" />
+  </a>
+</div>
+
 ## Configuration
 
 | Environment                | Description                                                                                                                           | Default    |
