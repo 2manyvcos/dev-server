@@ -39,7 +39,11 @@ RUN yay -S --noconfirm \
   tmux \
   tree \
   zsh
-RUN yay -S --noconfirm fd
+RUN yay -S --noconfirm \
+  fd \
+  fzf \
+  ripgrep \
+  tree-sitter-cli
 
 # Cleanup
 RUN yay -Scc --noconfirm
