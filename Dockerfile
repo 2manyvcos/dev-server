@@ -39,11 +39,17 @@ RUN yay -S --noconfirm \
   tmux \
   tree \
   zsh
+RUN yay -S --noconfirm fd
 
 # Cleanup
 RUN yay -Scc --noconfirm
 
 USER root
+
+# Setup locale
+RUN sed -i '/^#en_US.UTF-8 /s/#//' /etc/locale.gen \
+  && locale-gen \
+  && echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 
 # Setup dev user
 RUN groupadd -g 1000 dev \
