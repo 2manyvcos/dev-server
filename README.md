@@ -59,7 +59,7 @@ Host dev
     IdentityFile ~/.ssh/id_dev-server
     IdentitiesOnly yes
     RequestTTY yes
-    RemoteCommand tmux new -As shellfish-1
+    RemoteCommand tmux -u new -As shellfish-1
 ```
 
 This allows you to connect to a persistent tmux session by simply running `ssh dev`. You can change the session name (`shellfish-1`) to anything you like, but the default name works well with the [Secure ShellFish](https://secureshellfish.app) iOS app.
