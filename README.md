@@ -94,5 +94,5 @@ git config --global user.name Someone
 git config --global credential.helper store
 git config --global pull.rebase true
 git config --global init.defaultbranch main
-git config --global core.editor nvim
+git config --global core.editor 'nvim --clean'
 ```

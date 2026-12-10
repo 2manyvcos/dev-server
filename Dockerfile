@@ -63,6 +63,7 @@ RUN groupadd -g 1000 dev \
 # Setup user shell
 RUN echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> /usr/src/dev-server/home/.zprofile \
   && echo 'source /usr/share/nvm/init-nvm.sh' >> /usr/src/dev-server/home/.zshrc \
+  && echo "alias vim='nvim --clean'" >> /usr/src/dev-server/home/.zshrc \
   && echo 'fastfetch --logo-position auto' >> /usr/src/dev-server/home/.zshrc \
   && chown dev: /usr/src/dev-server/home/.zprofile /usr/src/dev-server/home/.zshrc
 
