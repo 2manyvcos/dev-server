@@ -61,7 +61,9 @@ fi
 unset SSH_AUTHORIZED_KEYS_FILE SSH_AUTHORIZED_KEYS ssh_authorized_keys
 
 # Setup supervisor
-sed -i "s/username=dummy/username=$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" /etc/supervisord.conf
-sed -i "s/password=dummy/password=$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" /etc/supervisord.conf
+sed -i \
+  -e "/^username=/s/changeme/$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" \
+  -e "/^password=/s/changeme/$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" \
+  /etc/supervisord.conf
 
 exec "$@"

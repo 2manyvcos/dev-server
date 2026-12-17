@@ -1,7 +1,10 @@
 FROM archlinux
 
-# Enable man pages
-RUN sed -i 's|usr/share/man/\* *||' /etc/pacman.conf
+# Setup pacman
+RUN sed -i \
+  -e '/^NoExtract.*usr\/share\/\(man\|info\)/s/^/#/' \
+  -e '/^NoExtract.*\(locale\|i18n\)/s/^/#/' \
+  /etc/pacman.conf
 RUN pacman -Syu --noconfirm \
   && pacman -S --noconfirm $(pacman -Qnq)
 
