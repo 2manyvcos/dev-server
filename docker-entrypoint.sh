@@ -13,6 +13,19 @@ init_volume() {
   chown "$owner" "$target"
 }
 
+# Setup locale
+if [[ -n "${LOCALES}" ]]; then
+  tmp=$(mktemp)
+  awk '
+    BEGIN { n = split(ENVIRON["LOCALES"], locales) }
+    { for (i = 1; i <= n; i++) if (index($0, "#" locales[i] " ") == 1) { $0 = substr($0, 2); break } }
+    1
+  ' /etc/locale.gen >"$tmp"
+  cat "$tmp" >/etc/locale.gen
+  rm -f "$tmp"
+  locale-gen
+fi
+
 # Setup auto update
 touch /var/log/auto-update.log /var/log/auto-cleanup.log
 chown root:wheel /var/log/auto-update.log /var/log/auto-cleanup.log
@@ -26,7 +39,7 @@ usermod -d /home/dev dev
 
 # Setup SSH
 rm -rf /etc/ssh/ssh_host_*_key
-ssh-keygen -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key > /dev/null
+ssh-keygen -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key >/dev/null
 ssh_authorized_keys=""
 if [[ -n "${SSH_AUTHORIZED_KEYS_FILE:-}" ]]; then
   if [[ -r "${SSH_AUTHORIZED_KEYS_FILE}" ]]; then
@@ -41,14 +54,14 @@ if [[ -n "${SSH_AUTHORIZED_KEYS:-}" ]]; then
 fi
 if [[ -n "${ssh_authorized_keys}" ]]; then
   install -dm 0700 -o dev -g dev /home/dev/.ssh
-  printf '%s\n' "${ssh_authorized_keys}" > /home/dev/.ssh/authorized_keys
+  printf '%s\n' "${ssh_authorized_keys}" >/home/dev/.ssh/authorized_keys
   chown dev: /home/dev/.ssh/authorized_keys
   chmod 0600 /home/dev/.ssh/authorized_keys
 fi
 unset SSH_AUTHORIZED_KEYS_FILE SSH_AUTHORIZED_KEYS ssh_authorized_keys
 
 # Setup supervisor
-sed -i "s/username=dummy/username=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 20)/" /etc/supervisord.conf
-sed -i "s/password=dummy/password=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 20)/" /etc/supervisord.conf
+sed -i "s/username=dummy/username=$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" /etc/supervisord.conf
+sed -i "s/password=dummy/password=$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 20)/" /etc/supervisord.conf
 
 exec "$@"

@@ -51,7 +51,7 @@ RUN yay -Scc --noconfirm
 USER root
 
 # Setup locale
-RUN sed -i '/^#en_US.UTF-8 /s/#//' /etc/locale.gen \
+RUN sed -i '/^#en_US\.UTF-8 /s/#//' /etc/locale.gen \
   && locale-gen \
   && echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 

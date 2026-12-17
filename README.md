@@ -17,6 +17,7 @@ SSH Arch linux development server with Neovim, tmux, NetBird, Mosh and unattende
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `DEV_UID`                  | UID for the `dev` user.                                                                                                               | `1000`     |
 | `DEV_GID`                  | GID for the `dev` user group.                                                                                                         | `$DEV_UID` |
+| `LOCALES`                  | Space separated list of locales to be enabled.                                                                                        |            |
 | `SSH_AUTHORIZED_KEYS`      | Authorized keys for the `dev` user. This option overrides existing keys in `/home/dev/.ssh/authorized_keys` on every container start. |            |
 | `SSH_AUTHORIZED_KEYS_FILE` | See `SSH_AUTHORIZED_KEYS`.                                                                                                            |            |
 
