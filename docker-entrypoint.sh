@@ -14,7 +14,7 @@ init_volume() {
 }
 
 # Setup locale
-if [[ -n "${LOCALES}" ]]; then
+if [[ -n "${LOCALES:-}" ]]; then
   tmp=$(mktemp)
   awk '
     BEGIN { n = split(ENVIRON["LOCALES"], locales) }
