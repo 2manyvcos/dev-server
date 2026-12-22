@@ -96,4 +96,16 @@ git config --global credential.helper store
 git config --global pull.rebase true
 git config --global init.defaultbranch main
 git config --global core.editor 'nvim --clean'
+
+# Ntfy:
+mkdir -p ~/.config/ntfy
+cat >~/.config/ntfy/client.yml <<EOF
+default-host: "${NTFY_URL}"
+default-token: "${NTFY_TOKEN}"
+# # OR:
+# default-user: "${NTFY_USER}"
+# default-password: "${NTFY_PASSWORD}"
+EOF
+chmod 0600 ~/.config/ntfy/client.yml
+# Then you can use `ntfy publish TOPIC MESSAGE`
 ```

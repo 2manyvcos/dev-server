@@ -36,12 +36,14 @@ RUN yay -S --noconfirm \
   man-pages \
   mosh \
   neovim \
+  ntfysh-bin \
   nvm \
   openssh \
   supervisor \
   tmux \
   tree \
   zsh
+# Install neovim dependencies
 RUN yay -S --noconfirm \
   fd \
   fzf \
