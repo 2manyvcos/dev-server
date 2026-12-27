@@ -99,6 +99,7 @@ git config --global core.editor 'nvim --clean'
 
 # Ntfy:
 mkdir -p ~/.config/ntfy
+chmod 0700 ~/.config/ntfy
 cat >~/.config/ntfy/client.yml <<EOF
 default-host: "${NTFY_URL}"
 default-token: "${NTFY_TOKEN}"

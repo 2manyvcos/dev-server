@@ -11,7 +11,7 @@ RUN pacman -Syu --noconfirm \
 # Prepare yay installation
 RUN pacman -S --noconfirm base-devel git
 RUN useradd -rmd /var/lib/auradmin -G wheel auradmin \
-  && echo 'auradmin ALL=(root) NOPASSWD: ALL' > /etc/sudoers.d/auradmin
+  && echo 'auradmin ALL=(root) NOPASSWD: ALL' >/etc/sudoers.d/auradmin
 
 USER auradmin
 
@@ -58,7 +58,7 @@ USER root
 # Setup locale
 RUN sed -i '/^#en_US\.UTF-8 /s/#//' /etc/locale.gen \
   && locale-gen \
-  && echo 'LANG=en_US.UTF-8' > /etc/locale.conf
+  && echo 'LANG=en_US.UTF-8' >/etc/locale.conf
 
 # Setup dev user
 RUN groupadd -g 1000 dev \
@@ -66,14 +66,14 @@ RUN groupadd -g 1000 dev \
 #   && passwd -d dev && passwd -e dev # remove password (the user can set a new one with `passwd`)
 
 # Setup user shell
-RUN echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> /usr/src/dev-server/home/.zprofile \
-  && echo 'source /usr/share/nvm/init-nvm.sh' >> /usr/src/dev-server/home/.zshrc \
-  && echo "alias vim='nvim --clean'" >> /usr/src/dev-server/home/.zshrc \
-  && echo 'fastfetch --logo-position auto' >> /usr/src/dev-server/home/.zshrc \
+RUN echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >>/usr/src/dev-server/home/.zprofile \
+  && echo 'source /usr/share/nvm/init-nvm.sh' >>/usr/src/dev-server/home/.zshrc \
+  && echo "alias vim='nvim --clean'" >>/usr/src/dev-server/home/.zshrc \
+  && echo 'fastfetch --logo-position auto' >>/usr/src/dev-server/home/.zshrc \
   && chown dev: /usr/src/dev-server/home/.zprofile /usr/src/dev-server/home/.zshrc
 
 # Setup SSH
-RUN cat > /etc/ssh/sshd_config.d/00-user.conf <<EOF
+RUN cat >/etc/ssh/sshd_config.d/00-user.conf <<EOF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
@@ -89,12 +89,35 @@ RUN install -dm 0700 -o dev -g dev /usr/src/dev-server/home/.ssh \
 # Install and setup NetBird
 RUN curl -fsSL https://pkgs.netbird.io/install.sh | sh
 ENV NB_DAEMON_ADDR=unix:///tmp/netbird.sock
-RUN echo "export NB_DAEMON_ADDR=${NB_DAEMON_ADDR}" >> /etc/environment \
+RUN echo "export NB_DAEMON_ADDR=${NB_DAEMON_ADDR}" >>/etc/environment \
   && rm -rf /var/log/netbird
 
 # Setup auto update
-RUN echo '0 1 * * * auradmin /usr/sbin/flock -n /tmp/auto-update.lock /usr/sbin/bash -c '"'"'date; /usr/sbin/yay -Sy --noconfirm archlinux-keyring && /usr/sbin/yay -Su --noconfirm && sudo supervisorctl restart all'"'"' > /var/log/auto-update.log 2>&1' > /etc/cron.d/auto-update
-RUN echo '0 0 * * 0 auradmin /usr/sbin/flock -n /tmp/auto-update.lock /usr/sbin/bash -c '"'"'date; /usr/sbin/yay -Sc --noconfirm'"'"' > /var/log/auto-cleanup.log 2>&1' >> /etc/cron.d/auto-update
+RUN cat >/usr/local/bin/auto-update.sh <<'EOF' \
+  && chown auradmin: /usr/local/bin/auto-update.sh \
+  && chmod 0774 /usr/local/bin/auto-update.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+date
+yay -Sy --noconfirm archlinux-keyring
+yay -Su --noconfirm
+
+if pgrep -x supervisord; then
+  sudo supervisorctl restart all
+fi
+EOF
+RUN echo '0 1 * * * auradmin /usr/sbin/flock -n /tmp/auto-update.lock /usr/local/bin/auto-update.sh >/var/log/auto-update.log 2>&1' >/etc/cron.d/auto-update
+RUN cat >/usr/local/bin/auto-cleanup.sh <<'EOF' \
+  && chown auradmin: /usr/local/bin/auto-cleanup.sh \
+  && chmod 0774 /usr/local/bin/auto-cleanup.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+date
+yay -Sc --noconfirm
+EOF
+RUN echo '0 0 * * 0 auradmin /usr/sbin/flock -n /tmp/auto-update.lock /usr/local/bin/auto-cleanup.sh >/var/log/auto-cleanup.log 2>&1' >>/etc/cron.d/auto-update
 RUN touch /var/log/auto-update.log /var/log/auto-cleanup.log
 RUN chown root:wheel /var/log/auto-update.log /var/log/auto-cleanup.log
 RUN chmod 0664 /var/log/auto-update.log /var/log/auto-cleanup.log

@@ -30,6 +30,13 @@ fi
 touch /var/log/auto-update.log /var/log/auto-cleanup.log
 chown root:wheel /var/log/auto-update.log /var/log/auto-cleanup.log
 chmod 0664 /var/log/auto-update.log /var/log/auto-cleanup.log
+echo -n "running auto update… " &&
+  sudo -u auradmin flock -n /tmp/auto-update.lock auto-update.sh >/var/log/auto-update.log 2>&1 &&
+  echo done. ||
+  (
+    echo
+    cat /var/log/auto-update.log; exit 1
+  )
 
 # Setup dev user
 init_volume /home/dev home "$uid:$gid"
